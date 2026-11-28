@@ -25,7 +25,7 @@ def execute_query(query, params=None):
         connection.close()
 
 
-def get_objects():
+def get_objects(schema="public"):
     """Получение основных объектов базы данных."""
 
     query = """
@@ -50,7 +50,7 @@ def get_objects():
         JOIN pg_catalog.pg_namespace AS n
             ON c.relnamespace = n.oid
 
-        WHERE n.nspname = 'public'
+        WHERE n.nspname = %s
           AND c.relkind IN (
               'r', 'p', 'v', 'm', 'i', 'I', 'S', 'f'
           )
@@ -58,8 +58,8 @@ def get_objects():
         ORDER BY object_type, object_name;
     """
 
-    return execute_query(query)
-def get_columns():
+    return execute_query(query, (schema,))
+def get_columns(schema="public"):
     """Получение информации о столбцах."""
 
     query = """
@@ -84,7 +84,7 @@ def get_columns():
         JOIN pg_catalog.pg_namespace AS n
             ON c.relnamespace = n.oid
 
-        WHERE n.nspname = 'public'
+        WHERE n.nspname = %s
           AND a.attnum > 0
           AND NOT a.attisdropped
           AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
@@ -92,8 +92,8 @@ def get_columns():
         ORDER BY table_name, column_id;
     """
 
-    return execute_query(query)
-def get_constraints():
+    return execute_query(query, (schema,))
+def get_constraints(schema="public"):
     """Получение ограничений целостности."""
 
     query = """
@@ -130,13 +130,13 @@ def get_constraints():
         LEFT JOIN pg_catalog.pg_class AS rc
             ON con.confrelid = rc.oid
 
-        WHERE n.nspname = 'public'
+        WHERE n.nspname = %s
 
         ORDER BY table_name, constraint_name;
     """
 
-    return execute_query(query)
-def get_indexes():
+    return execute_query(query, (schema,))
+def get_indexes(schema="public"):
     """Получение информации об индексах."""
 
     query = """
@@ -166,13 +166,13 @@ def get_indexes():
         JOIN pg_catalog.pg_namespace AS n
             ON tc.relnamespace = n.oid
 
-        WHERE n.nspname = 'public'
+        WHERE n.nspname = %s
 
         ORDER BY table_name, index_name;
     """
 
-    return execute_query(query)
-def get_dependencies():
+    return execute_query(query, (schema,))
+def get_dependencies(schema="public"):
     """Получение зарегистрированных зависимостей."""
 
     query = """
@@ -224,14 +224,14 @@ def get_dependencies():
             d.refobjsubid
         ) AS ref
 
-        WHERE dep.schema = 'public'
-           OR ref.schema = 'public'
+        WHERE dep.schema = %s
+            OR ref.schema = %s
 
         ORDER BY dependent_object, referenced_object;
     """
 
-    return execute_query(query)
-def get_view_dependencies():
+    return execute_query(query, (schema, schema))
+def get_view_dependencies(schema="public"):
     """Получение зависимостей представлений."""
 
     query = """
@@ -276,14 +276,14 @@ def get_view_dependencies():
           AND v.relkind IN ('v', 'm')
           AND r.rulename = '_RETURN'
           AND v.oid <> t.oid
-          AND vn.nspname = 'public'
+          AND vn.nspname = %s
 
         ORDER BY view_name,
                  referenced_name,
                  referenced_column_id;
     """
 
-    return execute_query(query)
+    return execute_query(query, (schema,))
 
 
 if __name__ == "__main__":

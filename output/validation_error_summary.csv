@@ -1,0 +1,5 @@
+﻿model,total_errors,underestimated,overestimated,missed_high,high_to_low
+LR,1,1,0,1,1
+KNN,2,0,2,0,0
+DT,1,1,0,1,0
+RF,0,0,0,0,0

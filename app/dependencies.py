@@ -10,16 +10,16 @@ from metadata import (
 )
 
 
-def build_graph():
+def build_graph(schema="public"):
     """Построение ориентированного графа зависимостей."""
 
     graph = nx.DiGraph()
 
-    objects = get_objects()
-    columns = get_columns()
-    constraints = get_constraints()
-    dependencies = get_dependencies()
-    view_dependencies = get_view_dependencies()
+    objects = get_objects(schema)
+    columns = get_columns(schema)
+    constraints = get_constraints(schema)
+    dependencies = get_dependencies(schema)
+    view_dependencies = get_view_dependencies(schema)
 
     catalog_ids = execute_query("""
         SELECT
